@@ -8,7 +8,8 @@ const lerJSON=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch(e)
 const foto=b=>({f:CAMPOS.map(c=>txt(b[c]??null)),c:b.cover||'',p:b.page||0});
 /* hora de cada campo, para juntar o que mudou em aparelhos diferentes */
 const hora=(x,c)=>x.ts?.[c]??x.t0??x.t??0;
-function unir(n,r){if(!n.ts&&!r.ts)return n.t>=r.t?n:{...r};const o={id:n.id,t:Math.max(n.t||0,r.t||0),t0:0,ts:{},coverT:0};CAMPOS.forEach(c=>{const a=hora(n,c),b=hora(r,c),w=a>=b?n:r,p=w===n?r:n,v=w[c]!==undefined||w.ts?.[c]?w[c]:p[c];if(v!==undefined)o[c]=v;o.ts[c]=Math.max(a,b)});return o}
+function unir(n,r){if(!n.ts&&!r.ts)return n.t>r.t||(n.t===r.t&&(n.page||0)>(r.page||0))?n:{...r};const o={id:n.id,t:Math.max(n.t||0,r.t||0),t0:0,ts:{},coverT:0};CAMPOS.forEach(c=>{const a=hora(n,c),b=hora(r,c),w=a>=b?n:r,p=w===n?r:n,v=w[c]!==undefined||w.ts?.[c]?w[c]:p[c];if(v!==undefined)o[c]=v;o.ts[c]=Math.max(a,b)});return o}
+books.forEach(b=>{if(b.cover&&!b.coverT)b.coverT=Date.now()});
 let del=lerJSON(KEY+'-del',{}),visto=new Map(books.map(b=>[b.id,foto(b)]));
 function marcar(){const agora=Date.now(),ids=new Set();books.forEach(b=>{ids.add(b.id);const v=visto.get(b.id);if(!v){b.t=agora;if(b.cover)b.coverT=agora}else{const d=(b.page||0)-v.p;if(d>0&&(v.p>0||d<=50)){const h=dia();b.log={...b.log,[h]:(b.log?.[h]||0)+d}}else if(d<0&&b.log?.[dia()])b.log={...b.log,[dia()]:Math.max(0,b.log[dia()]+d)}
 if(b.pages&&b.page>=b.pages&&d>0&&b.status!=='lido'){b.status='lido';b.fim=dia()}const f=foto(b).f,mud=CAMPOS.filter((c,i)=>f[i]!==v.f[i]);if(mud.length){if(b.t0===undefined)b.t0=b.t||0;b.ts={...b.ts};mud.forEach(c=>b.ts[c]=agora);b.t=agora}if(v.c!==(b.cover||''))b.coverT=agora}});visto.forEach((v,id)=>{if(!ids.has(id))del[id]=agora});fotografar();if(typeof user!=='undefined')agendar(2000)}
@@ -39,7 +40,7 @@ fotografar();localStorage.setItem(KEY,JSON.stringify(books));
 /* fotos das capas */
 const enviadas=new Map(antes.books.map(b=>[b.id,b.coverT||0]));
 for(const b of books){const meu=b.coverT||0,alvo=final.books.find(x=>x.id===b.id).coverT||0;
- if(alvo>meu){const s=await ref('estante-capa-'+b.id).get({source:'server'}),f=s.exists?s.data():null;if(f&&f.t>=alvo){b.cover=fotoOk(f.d)?f.d:'';b.coverT=alvo;const v=visto.get(b.id);if(v)v.c=b.cover}}
+ if(alvo>meu){const s=await ref('estante-capa-'+b.id).get({source:'server'}),f=s.exists?s.data():null;if(f&&f.t>=alvo){b.cover=fotoOk(f.d)?f.d:'';b.coverT=alvo;const v=visto.get(b.id);if(v)v.c=b.cover}else agendar(15000)}
  else if(meu&&(meu>(enviadas.get(b.id)||0)||!lerJSON(KEY+'-env',{})[b.id+':'+meu])){await ref('estante-capa-'+b.id).set({d:b.cover||'',t:meu});const env=lerJSON(KEY+'-env',{});env[b.id+':'+meu]=1;localStorage.setItem(KEY+'-env',JSON.stringify(env))}}
 fotografar();localStorage.setItem(KEY,JSON.stringify(books));
 msg='Sincronizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});recusou=false;redesenhar();buscarCapas();
