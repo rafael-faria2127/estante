@@ -5,23 +5,26 @@ const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.fromE
 const txt=v=>JSON.stringify(canon(v));
 const fotoOk=s=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
 const lerJSON=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch(e){return v}};
-const assinatura=b=>txt(CAMPOS.map(c=>b[c]??null));
-let del=lerJSON(KEY+'-del',{}),visto=new Map(books.map(b=>[b.id,{s:assinatura(b),c:b.cover||'',p:b.page||0}]));
-function marcar(){const agora=Date.now(),ids=new Set();books.forEach(b=>{ids.add(b.id);const v=visto.get(b.id);if(!v){b.t=agora;if(b.cover)b.coverT=agora}else{const d=(b.page||0)-v.p;if(d>0&&(v.p>0||d<=50)){const h=dia();b.log={...b.log,[h]:(b.log?.[h]||0)+d}}
-if(b.pages&&b.page>=b.pages&&d>0&&b.status!=='lido'){b.status='lido';b.fim=dia()}if(v.s!==assinatura(b))b.t=agora;if(v.c!==(b.cover||''))b.coverT=agora}});visto.forEach((v,id)=>{if(!ids.has(id))del[id]=agora});fotografar()}
-function fotografar(){visto=new Map(books.map(b=>[b.id,{s:assinatura(b),c:b.cover||'',p:b.page||0}]));try{localStorage.setItem(KEY+'-del',JSON.stringify(del))}catch(e){}}
-const limpo=b=>{const n={id:b.id,t:b.t||0,coverT:b.coverT||0};CAMPOS.forEach(c=>{if(b[c]!==undefined)n[c]=b[c]});return n};
-function juntar(local,nuvem){const d={...nuvem.del};for(const[k,v]of Object.entries(local.del))d[k]=Math.max(v,d[k]||0);const m=new Map(nuvem.books.map(b=>[b.id,{...b}]));for(const b of local.books){const r=m.get(b.id),n=limpo(b);if(!r)m.set(b.id,n);else{const v=n.t>=r.t?n:{...r};v.coverT=Math.max(n.coverT,r.coverT||0);m.set(b.id,v)}}return{meta:(local.meta?.t||0)>=(nuvem.meta?.t||0)?local.meta:nuvem.meta,del:d,books:[...m.values()].filter(b=>!(d[b.id]>=(b.t||0)&&d[b.id])).sort((a,b)=>a.id-b.id)}}
+const foto=b=>({f:CAMPOS.map(c=>txt(b[c]??null)),c:b.cover||'',p:b.page||0});
+/* hora de cada campo, para juntar o que mudou em aparelhos diferentes */
+const hora=(x,c)=>x.ts?.[c]??x.t0??x.t??0;
+function unir(n,r){if(!n.ts&&!r.ts)return n.t>=r.t?n:{...r};const o={id:n.id,t:Math.max(n.t||0,r.t||0),t0:0,ts:{},coverT:0};CAMPOS.forEach(c=>{const a=hora(n,c),b=hora(r,c),w=a>=b?n:r,p=w===n?r:n,v=w[c]!==undefined||w.ts?.[c]?w[c]:p[c];if(v!==undefined)o[c]=v;o.ts[c]=Math.max(a,b)});return o}
+let del=lerJSON(KEY+'-del',{}),visto=new Map(books.map(b=>[b.id,foto(b)]));
+function marcar(){const agora=Date.now(),ids=new Set();books.forEach(b=>{ids.add(b.id);const v=visto.get(b.id);if(!v){b.t=agora;if(b.cover)b.coverT=agora}else{const d=(b.page||0)-v.p;if(d>0&&(v.p>0||d<=50)){const h=dia();b.log={...b.log,[h]:(b.log?.[h]||0)+d}}else if(d<0&&b.log?.[dia()])b.log={...b.log,[dia()]:Math.max(0,b.log[dia()]+d)}
+if(b.pages&&b.page>=b.pages&&d>0&&b.status!=='lido'){b.status='lido';b.fim=dia()}const f=foto(b).f,mud=CAMPOS.filter((c,i)=>f[i]!==v.f[i]);if(mud.length){if(b.t0===undefined)b.t0=b.t||0;b.ts={...b.ts};mud.forEach(c=>b.ts[c]=agora);b.t=agora}if(v.c!==(b.cover||''))b.coverT=agora}});visto.forEach((v,id)=>{if(!ids.has(id))del[id]=agora});fotografar();if(typeof user!=='undefined')agendar(2000)}
+function fotografar(){visto=new Map(books.map(b=>[b.id,foto(b)]));try{localStorage.setItem(KEY+'-del',JSON.stringify(del))}catch(e){}}
+const limpo=b=>{const n={id:b.id,t:b.t||0,coverT:b.coverT||0};CAMPOS.forEach(c=>{if(b[c]!==undefined)n[c]=b[c]});if(b.ts){n.ts=b.ts;n.t0=b.t0||0}return n};
+function juntar(local,nuvem){const d={...nuvem.del};for(const[k,v]of Object.entries(local.del))d[k]=Math.max(v,d[k]||0);const m=new Map(nuvem.books.map(b=>[b.id,{...b}]));for(const b of local.books){const r=m.get(b.id),n=limpo(b);if(!r)m.set(b.id,n);else{const v=unir(n,r);v.coverT=Math.max(n.coverT,r.coverT||0);m.set(b.id,v)}}return{meta:(local.meta?.t||0)>=(nuvem.meta?.t||0)?local.meta:nuvem.meta,del:d,books:[...m.values()].filter(b=>!(d[b.id]>=(b.t||0)&&d[b.id])).sort((a,b)=>a.id-b.id)}}
 let fapp=null,user=null,msg='',timer=null,unsub=null,fila=Promise.resolve(),carregando=false,recusou=false;
 const ref=id=>fapp.firestore().collection('usuarios').doc(user.uid).collection('partes').doc(id);
 const ocupado=()=>$('#dlg').open||!$('#reader').hidden||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||'');
 const agendar=ms=>{clearTimeout(timer);if(user)timer=setTimeout(()=>fila=fila.then(sync),ms)};
 const redesenhar=()=>{if(!ocupado())render()};
-function valido(x){return x&&Number.isFinite(x.id)&&typeof x.title==='string'&&ST[x.status]}
+function valido(x){return x&&Number.isFinite(x.id)&&typeof x.title==='string'&&Object.hasOwn(ST,x.status)}
 async function sync(){if(!user||!navigator.onLine)return;const u=user;
 try{
 const dono=localStorage.getItem(KEY+'-dono');
-if(dono&&dono!==u.uid){if($('#dlg').open)return agendar(3000);const sim=await new Promise(ok=>{ask('<p>Esta é outra conta Google. Juntar os livros deste aparelho com os dela?</p>',()=>ok(true));$('#dlg').addEventListener('close',()=>setTimeout(()=>ok(false)),{once:true})});if(!sim)return fapp.auth().signOut()}
+if(dono&&dono!==u.uid){if($('#dlg').open)return agendar(3000);const sim=await new Promise(ok=>{ask('<p>Esta é outra conta Google. Juntar os livros deste aparelho com os dela?</p>',()=>ok(true));$('#dlg').addEventListener('close',()=>setTimeout(()=>ok(false)),{once:true})});if(!sim)return fapp.auth().signOut();del={};localStorage.removeItem(KEY+'-del')}
 localStorage.setItem(KEY+'-dono',u.uid);
 let junto,antes;
 await fapp.firestore().runTransaction(async tx=>{const s=await tx.get(ref('estante')),n=s.exists?s.data():{books:[],del:{}};antes={books:(n.books||[]).filter(valido),del:n.del||{},meta:n.meta||{v:6,t:0}};junto=juntar({books,del,meta},antes);const novo=JSON.stringify(junto);if(!s.exists||txt(junto)!==txt(antes))tx.set(ref('estante'),{...JSON.parse(novo),t:Date.now()})});
@@ -29,17 +32,18 @@ if(user!==u)return;
 /* aplica no aparelho, sem perder o que foi digitado durante o envio */
 const final=juntar({books,del,meta},junto);del=final.del;meta=final.meta;localStorage.setItem(KEY+'-meta',JSON.stringify(meta));
 const atuais=new Map(books.map(b=>[b.id,b]));
-const novos=final.books.map(r=>{const b=atuais.get(r.id)||{id:r.id,cover:''};CAMPOS.forEach(c=>{if(r[c]!==undefined)b[c]=r[c]});b.t=r.t;b.links=Array.isArray(b.links)?b.links.filter(l=>l&&typeof l.u==='string'):[];return b});
+const novos=final.books.map(r=>{const b=atuais.get(r.id)||{id:r.id,cover:''};CAMPOS.forEach(c=>{if(r[c]!==undefined)b[c]=r[c];else if(r.ts?.[c])delete b[c]});b.t=r.t;if(r.ts){b.ts=r.ts;b.t0=r.t0}b.links=Array.isArray(b.links)?b.links.filter(l=>l&&typeof l.u==='string'):[];return b});
 for(const b of books)if(!novos.some(x=>x.id===b.id))db('readwrite',s=>s.delete(b.id)).catch(()=>{});
 books=novos;
+fotografar();localStorage.setItem(KEY,JSON.stringify(books));
 /* fotos das capas */
 const enviadas=new Map(antes.books.map(b=>[b.id,b.coverT||0]));
 for(const b of books){const meu=b.coverT||0,alvo=final.books.find(x=>x.id===b.id).coverT||0;
- if(alvo>meu){const s=await ref('estante-capa-'+b.id).get({source:'server'}),f=s.exists?s.data():null;if(f){b.cover=fotoOk(f.d)?f.d:'';b.coverT=alvo}}
+ if(alvo>meu){const s=await ref('estante-capa-'+b.id).get({source:'server'}),f=s.exists?s.data():null;if(f&&f.t>=alvo){b.cover=fotoOk(f.d)?f.d:'';b.coverT=alvo;const v=visto.get(b.id);if(v)v.c=b.cover}}
  else if(meu&&(meu>(enviadas.get(b.id)||0)||!lerJSON(KEY+'-env',{})[b.id+':'+meu])){await ref('estante-capa-'+b.id).set({d:b.cover||'',t:meu});const env=lerJSON(KEY+'-env',{});env[b.id+':'+meu]=1;localStorage.setItem(KEY+'-env',JSON.stringify(env))}}
 fotografar();localStorage.setItem(KEY,JSON.stringify(books));
 msg='Sincronizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});recusou=false;redesenhar();buscarCapas();
-}catch(e){console.warn(e);recusou=e.code==='permission-denied';msg=recusou?'A nuvem recusou o acesso (ver regras do Firebase).':'Não consegui enviar agora. Tudo está salvo no aparelho.';redesenhar()}}
+}catch(e){console.warn(e);recusou=e.code==='permission-denied';if(!recusou)agendar(30000);msg=recusou?'A nuvem recusou o acesso (ver regras do Firebase).':'Não consegui enviar agora. Tudo está salvo no aparelho.';redesenhar()}}
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
 async function carregar(){if(fapp||carregando||!location.protocol.startsWith('http'))return;carregando=true;
 try{for(const m of ['app','auth','firestore'])if(!window.firebase?.[m])await script(`https://www.gstatic.com/firebasejs/13.5.1/firebase-${m}-compat.js`);
