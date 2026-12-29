@@ -1,4 +1,4 @@
-const C='estante-v1',LOCAL=['./','index.html','nuvem.js','conteudo.js','catalogo.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='estante-v2',LOCAL=['./','index.html','nuvem.js','conteudo.js','catalogo.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js',...['app','auth','firestore'].map(m=>`https://www.gstatic.com/firebasejs/13.5.1/firebase-${m}-compat.js`)];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(async c=>{await c.addAll(LOCAL);await Promise.allSettled(LIBS.map(u=>c.add(u)))}));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('estante-')&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));

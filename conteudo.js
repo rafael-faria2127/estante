@@ -93,9 +93,9 @@ const X={
 const ODIZEM={
 1:['Elogiado por ser leve, curto e bem ligado à cultura japonesa. No Skoob a média fica perto de 3,8 de 5.','Parte dos leitores acha vago em alguns trechos e pouco prático.','Vale como leitura de reflexão, não como método.'],
 2:['A proposta é explicar de forma acessível por que o dinheiro perde valor. O autor é muito conhecido em educação financeira.','Achei poucas resenhas independentes. O livro defende uma linha econômica, e há economistas que discordam.','Vale ler junto com uma visão diferente.'],
-3:['Visto como guia prático, com um princípio por capítulo.','Não pesquisei resenhas desta edição; é uma organização recente de material da escola de Carnegie.','Rende mais para quem pratica enquanto lê.'],
+3:['Visto como guia prático, com um princípio por capítulo.','Na busca achei mais resumos e texto de editora do que resenhas independentes.','Rende mais para quem pratica enquanto lê.'],
 4:['Muito recomendado por quem se sente sobrecarregado.','Alguns leitores acham repetitivo; nem todo mundo tem liberdade para dizer tantos nãos.','Boa leitura sobre foco.'],
-5:['Clássico presente em escolas e universidades, admirado por permitir muitas leituras.','Pode incomodar pelo absurdo e pelo tom angustiante.','Curto e marcante.'],
+5:['Clássico muito bem avaliado: no Skoob a média é 4,2 de 5, com mais de 130 mil avaliações.','Pode incomodar pelo absurdo e pelo tom angustiante.','Curto e marcante.'],
 6:['Elogiado por valorizar prevenção e exercício. O site Red Pen Reviews considerou a parte de nutrição em geral baseada em evidências.','Críticos apontam excesso de confiança em alguns exames e remédios, e no peso dado ao sono.','Muito útil, desde que as decisões de saúde passem por um médico.'],
 7:['Leitores destacam a motivação e a linguagem simples.','Criticado por não ser científico e por dar pouca importância a fatores externos.','Leia com senso crítico.'],
 8:['Elogiado pelos exercícios práticos de primeira impressão. No Skoob a média fica perto de 3,9 de 5.','Alguns acham denso; a base em PNL é fraca cientificamente.','Aproveite a parte de escuta e postura.'],
