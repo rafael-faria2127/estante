@@ -89,3 +89,16 @@ const X={
 ['Anote uma opinião forte.','Escreva o que faria você mudar de ideia.','Leia o melhor argumento contrário.','Numa conversa, só pergunte antes de opinar.','Diga “não sei” quando for o caso.','Peça um retorno honesto.','Registre algo que repensou.'],
 ['Quando mudei de ideia pela última vez?','Que plano meu precisa ser repensado?','Estou em modo cientista ou promotor?'],
 ['Testar caminhos de carreira antes de se prender a um.','Revisar o plano de vida uma vez por ano.','Ouvir os mais novos e desaprender o que ficou velho.','Continuar aprendendo sem se prender a quem você foi.'])};
+/* O que leitores, resenhas e críticos costumam dizer (pesquisa em texto, 29/12/2026) */
+const ODIZEM={
+1:['Elogiado por ser leve, curto e bem ligado à cultura japonesa. No Skoob a média fica perto de 3,8 de 5.','Parte dos leitores acha vago em alguns trechos e pouco prático.','Vale como leitura de reflexão, não como método.'],
+2:['A proposta é explicar de forma acessível por que o dinheiro perde valor. O autor é muito conhecido em educação financeira.','Achei poucas resenhas independentes. O livro defende uma linha econômica, e há economistas que discordam.','Vale ler junto com uma visão diferente.'],
+3:['Visto como guia prático, com um princípio por capítulo.','Não pesquisei resenhas desta edição; é uma organização recente de material da escola de Carnegie.','Rende mais para quem pratica enquanto lê.'],
+4:['Muito recomendado por quem se sente sobrecarregado.','Alguns leitores acham repetitivo; nem todo mundo tem liberdade para dizer tantos nãos.','Boa leitura sobre foco.'],
+5:['Clássico presente em escolas e universidades, admirado por permitir muitas leituras.','Pode incomodar pelo absurdo e pelo tom angustiante.','Curto e marcante.'],
+6:['Elogiado por valorizar prevenção e exercício. O site Red Pen Reviews considerou a parte de nutrição em geral baseada em evidências.','Críticos apontam excesso de confiança em alguns exames e remédios, e no peso dado ao sono.','Muito útil, desde que as decisões de saúde passem por um médico.'],
+7:['Leitores destacam a motivação e a linguagem simples.','Criticado por não ser científico e por dar pouca importância a fatores externos.','Leia com senso crítico.'],
+8:['Elogiado pelos exercícios práticos de primeira impressão. No Skoob a média fica perto de 3,9 de 5.','Alguns acham denso; a base em PNL é fraca cientificamente.','Aproveite a parte de escuta e postura.'],
+9:['Clássico muito recomendado, considerado ainda atual.','Há quem ache datado, e usado sem sinceridade pode soar como manipulação.','Um dos mais úteis para o dia a dia.'],
+10:['Referência básica de ciência política.','Muito debatido: há quem leia como conselho frio e quem leia como denúncia de como o poder funciona.','Vale com o contexto da época.'],
+11:['Bem recebido por veículos como Financial Times e Washington Post por incentivar a humildade intelectual.','Há quem diga que o autor reúne e populariza pesquisas de outros.','Ótimo para aprender a rever opiniões.']};
